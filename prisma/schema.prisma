@@ -1,0 +1,105 @@
+// Agentic Commerce (Razorpay) — data model
+// Money is always stored as integer paise (INR minor unit) to avoid float drift.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// A sellable item in the merchant's agent-readable catalog.
+model Product {
+  id           String   @id @default(cuid())
+  sku          String   @unique
+  name         String
+  description  String
+  category     String
+  priceInPaise Int
+  stock        Int
+  imageUrl     String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  orders Order[]
+
+  @@index([category])
+}
+
+/// The merchant's spending-policy DSL. Single active row read by the policy
+/// engine; kept as a model (not hardcoded config) so it's editable without a
+/// deploy and auditable like everything else.
+model Policy {
+  id                        String   @id @default(cuid())
+  name                      String   @default("default")
+  active                    Boolean  @default(true)
+  maxPerTransactionPaise    Int
+  dailyCapPaise             Int
+  autoApproveThresholdPaise Int
+  /// { [category]: maxPaise } — per-category spend ceiling
+  maxPerCategoryPaise       Json
+  /// SKUs the agent may never purchase, regardless of budget
+  blockedSkus               Json
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+}
+
+/// One agent "wallet": a goal + hard budget cap the agent is reasoning
+/// against. A batch demo run creates many of these.
+model AgentSession {
+  id             String   @id @default(cuid())
+  label          String?
+  goal           String
+  budgetCapPaise Int
+  spentPaise     Int      @default(0)
+  status         String   @default("active") // active | completed
+  createdAt      DateTime @default(now())
+
+  orders Order[]
+
+  @@index([status])
+}
+
+/// A single purchase attempt. Every order carries its own human-readable
+/// reasoning trace — this is the "explainable" piece surfaced in the UI.
+model Order {
+  id                String   @id @default(cuid())
+  sessionId         String
+  session           AgentSession @relation(fields: [sessionId], references: [id])
+  productId         String
+  product           Product  @relation(fields: [productId], references: [id])
+  quantity          Int      @default(1)
+  amountPaise       Int
+  /// pending | awaiting_approval | blocked | paid | failed | recovered
+  status            String
+  policyDecision    String
+  reasoningTrace    String
+  failureReason     String?
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  idempotencyKey    String   @unique
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([sessionId])
+  @@index([status])
+}
+
+/// Append-only ledger. Nothing in this codebase should ever UPDATE or
+/// DELETE a row here — only INSERT, via lib/audit/logger.ts.
+model AuditLog {
+  id         String   @id @default(cuid())
+  timestamp  DateTime @default(now())
+  actor      String   // agent | system | merchant | gate
+  action     String   // SEARCH_CATALOG | POLICY_CHECK | GATE_AUTO_APPROVE | GATE_BLOCK | GATE_AWAITING_APPROVAL | PAYMENT_ATTEMPT | PAYMENT_SUCCESS | PAYMENT_FAILED | PAYMENT_RETRY | PAYMENT_RECOVERED
+  entityType String?
+  entityId   String?
+  sessionId  String?
+  reasoning  String
+  metadata   Json?
+
+  @@index([sessionId])
+  @@index([timestamp])
+}
