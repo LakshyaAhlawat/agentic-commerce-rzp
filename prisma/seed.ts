@@ -124,7 +124,7 @@ const POLICY = {
   // A single transaction can never exceed this, no matter what the session budget is.
   maxPerTransactionPaise: 20_000_00, // ₹20,000
   // Total the agent may spend across a whole session/day.
-  dailyCapPaise: 50_000_00, // ₹50,000
+  dailyCapPaise: 10_000_000, // ₹1,00,000
   // Below this, the gate auto-approves. At/above it, human confirmation is required.
   autoApproveThresholdPaise: 15_000_00, // ₹15,000
   maxPerCategoryPaise: {

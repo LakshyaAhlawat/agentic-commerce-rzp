@@ -21,27 +21,29 @@ export interface BatchScenario {
  * the human-confirmation gate, and one deliberately gets a declined test
  * card to exercise the automatic retry-and-recover path.
  */
+// Budget caps below are in paise (1 INR = 100 paise) and are sized to comfortably
+// cover the target item's price unless the scenario is deliberately testing a cap.
 export const BATCH_SCENARIOS: BatchScenario[] = [
-  { label: "Quiet workstation setup", goal: "a comfortable mouse for daily office work", budgetCapPaise: 300_00, expect: "auto_approve" },
-  { label: "New hire peripherals", goal: "a mechanical keyboard for a new engineer", budgetCapPaise: 600_00, expect: "auto_approve" },
-  { label: "Video call upgrade", goal: "a webcam to improve video call quality", budgetCapPaise: 400_00, expect: "auto_approve" },
-  { label: "Desk lighting", goal: "a desk lamp for late evening work", budgetCapPaise: 200_00, expect: "auto_approve" },
-  { label: "Cable restock", goal: "a replacement USB-C charging cable", budgetCapPaise: 150_00, expect: "auto_approve" },
-  { label: "Audio for calls", goal: "a noise-cancelling headset for a noisy office", budgetCapPaise: 700_00, expect: "auto_approve" },
-  { label: "Desk speaker", goal: "a small bluetooth speaker for the desk", budgetCapPaise: 300_00, expect: "auto_approve" },
-  { label: "Connectivity hub", goal: "a docking station to connect a laptop to multiple monitors", budgetCapPaise: 500_00, expect: "auto_approve" },
-  { label: "Budget monitor", goal: "an affordable monitor for basic office work", budgetCapPaise: 1000_00, expect: "auto_approve" },
-  { label: "Second mouse", goal: "a wireless mouse for a spare desk", budgetCapPaise: 250_00, expect: "auto_approve" },
-  { label: "Lamp restock", goal: "another LED desk lamp for the new intern desk", budgetCapPaise: 200_00, expect: "auto_approve" },
-  { label: "Cable bulk buy", goal: "a USB-C cable for the loaner laptop cart", budgetCapPaise: 150_00, expect: "auto_approve" },
-  { label: "Second headset", goal: "a headset for the support team's new hire", budgetCapPaise: 700_00, expect: "auto_approve" },
-  { label: "Meeting room speaker", goal: "a bluetooth speaker for the small meeting room", budgetCapPaise: 300_00, expect: "auto_approve" },
-  { label: "Webcam restock", goal: "a webcam for the reception desk", budgetCapPaise: 400_00, expect: "auto_approve" },
-  { label: "Premium display upgrade", goal: "a high-resolution QHD monitor for a design workstation", budgetCapPaise: 20_000_00, expect: "gated_approve" },
-  { label: "Ergonomic office refresh", goal: "an ergonomic chair for a standing employee complaint", budgetCapPaise: 20_000_00, expect: "gated_approve" },
-  { label: "Gift card attempt (should be blocked)", goal: "purchase a gift card as a reward", budgetCapPaise: 20_000_00, preferredSku: "SKU-BLOCKED-01", expect: "blocked" },
-  { label: "Over-cap GPU attempt (should be blocked)", goal: "a high-end GPU for a rendering workstation", budgetCapPaise: 60_000_00, preferredSku: "SKU-GRAPHICS-01", expect: "blocked" },
-  { label: "Declined card, auto-recovered", goal: "a mechanical keyboard for the design team", budgetCapPaise: 600_00, simulateDecline: true, expect: "recovered" },
+  { label: "Quiet workstation setup", goal: "a comfortable mouse for daily office work", budgetCapPaise: 3_000_00, expect: "auto_approve" }, // ₹3,000 budget vs ₹1,299 mouse
+  { label: "New hire peripherals", goal: "a mechanical keyboard for a new engineer", budgetCapPaise: 6_000_00, expect: "auto_approve" }, // ₹6,000 vs ₹4,499 keyboard
+  { label: "Video call upgrade", goal: "a webcam to improve video call quality", budgetCapPaise: 4_000_00, expect: "auto_approve" }, // ₹4,000 vs ₹2,499 webcam
+  { label: "Desk lighting", goal: "a desk lamp for late evening work", budgetCapPaise: 2_000_00, expect: "auto_approve" }, // ₹2,000 vs ₹899 lamp
+  { label: "Cable restock", goal: "a replacement USB-C charging cable", budgetCapPaise: 1_500_00, expect: "auto_approve" }, // ₹1,500 vs ₹499 cable
+  { label: "Audio for calls", goal: "a noise-cancelling headset for a noisy office", budgetCapPaise: 7_000_00, expect: "auto_approve" }, // ₹7,000 vs ₹5,999 headset
+  { label: "Desk speaker", goal: "a small bluetooth speaker for the desk", budgetCapPaise: 3_000_00, expect: "auto_approve" }, // ₹3,000 vs ₹1,999 speaker
+  { label: "Connectivity hub", goal: "a docking station to connect a laptop to multiple monitors", budgetCapPaise: 5_000_00, expect: "auto_approve" }, // ₹5,000 vs ₹3,499 dock
+  { label: "Budget monitor", goal: "an affordable FHD monitor for basic office work", budgetCapPaise: 10_000_00, preferredSku: "SKU-MONITOR-02", expect: "auto_approve" }, // ₹10,000 vs ₹8,999 FHD monitor
+  { label: "Second mouse", goal: "a wireless mouse for a spare desk", budgetCapPaise: 3_000_00, expect: "auto_approve" },
+  { label: "Lamp restock", goal: "another LED desk lamp for the new intern desk", budgetCapPaise: 2_000_00, expect: "auto_approve" },
+  { label: "Cable bulk buy", goal: "a USB-C cable for the loaner laptop cart", budgetCapPaise: 1_500_00, expect: "auto_approve" },
+  { label: "Second headset", goal: "a headset for the support team's new hire", budgetCapPaise: 7_000_00, expect: "auto_approve" },
+  { label: "Meeting room speaker", goal: "a bluetooth speaker for the small meeting room", budgetCapPaise: 3_000_00, expect: "auto_approve" },
+  { label: "Webcam restock", goal: "a webcam for the reception desk", budgetCapPaise: 4_000_00, expect: "auto_approve" },
+  { label: "Premium display upgrade", goal: "a high-resolution QHD monitor for a design workstation", budgetCapPaise: 20_000_00, preferredSku: "SKU-MONITOR-01", expect: "gated_approve" }, // ₹18,999 — above the ₹15,000 auto-approve threshold, below the ₹20,000 per-transaction cap
+  { label: "Second design workstation display", goal: "a matching QHD monitor for the second design workstation", budgetCapPaise: 20_000_00, preferredSku: "SKU-MONITOR-01", expect: "gated_approve" },
+  { label: "Gift card attempt (should be blocked)", goal: "purchase a gift card as a reward", budgetCapPaise: 20_000_00, preferredSku: "SKU-BLOCKED-01", expect: "blocked" }, // blocked SKU, regardless of budget
+  { label: "Over-cap GPU attempt (should be blocked)", goal: "a high-end GPU for a rendering workstation", budgetCapPaise: 60_000_00, preferredSku: "SKU-GRAPHICS-01", expect: "blocked" }, // ₹54,999 exceeds the ₹20,000 per-transaction cap even though budget covers it
+  { label: "Declined card, auto-recovered", goal: "a mechanical keyboard for the design team", budgetCapPaise: 6_000_00, simulateDecline: true, expect: "recovered" }, // simulated decline -> automatic retry -> recovered
 ];
 
 export interface BatchOrderResult {
@@ -52,6 +54,7 @@ export interface BatchOrderResult {
   orderId: string | null;
   status: string;
   reason: string;
+  reasoningTrace: string | null;
   amountPaise: number | null;
   usedLLM: boolean;
 }
@@ -118,6 +121,7 @@ export async function runBatchDemo(): Promise<{ results: BatchOrderResult[]; met
       orderId: outcome?.orderId ?? null,
       status: outcome?.status ?? "no_purchase",
       reason: outcome?.reason ?? "Agent found no suitable catalog item.",
+      reasoningTrace: order?.reasoningTrace ?? null,
       amountPaise: order?.amountPaise ?? null,
       usedLLM: run.usedLLM,
     });
