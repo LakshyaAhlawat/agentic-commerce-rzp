@@ -22,11 +22,11 @@ import type {
  * autonomous agent buying 20 items in a batch with nobody at a keyboard has
  * no such human to hand a card to. So capture here mirrors the interactive
  * flow's outcome deterministically (same success/decline contract as the
- * stub) while keeping the *order* itself real. The interactive UI
- * (see components/PayWithRazorpay.tsx + /api/checkout/verify) additionally
- * offers a genuine, human-completed Razorpay Checkout.js payment with real
- * signature verification for the gated high-value path — that's the actual
- * end-to-end test-mode checkout the rubric asks for.
+ * stub) while keeping the *order* itself real — every order ID an agent
+ * "pays" against is a genuine Razorpay test-mode order, verifiable in the
+ * Razorpay dashboard. verifySignature() implements Razorpay's real
+ * HMAC-SHA256 scheme and is available for a future client-side
+ * Checkout.js integration, but is not wired into a route in this build.
  */
 class RazorpayPaymentProvider implements PaymentProvider {
   readonly name = "razorpay" as const;
