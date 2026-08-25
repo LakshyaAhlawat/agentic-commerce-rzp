@@ -1,6 +1,14 @@
 import Groq from "groq-sdk";
 
-export const GROQ_MODEL = "llama-3.3-70b-versatile";
+/**
+ * Groq deprecated llama-3.3-70b-versatile for free/developer-tier keys on
+ * 2026-06-17 (see https://console.groq.com/docs/deprecations), recommending
+ * openai/gpt-oss-120b or qwen/qwen3.6-27b as replacements. gpt-oss-120b has
+ * solid native tool-calling support, so it's the default here. Override via
+ * GROQ_MODEL in .env if Groq's lineup changes again or you have enterprise
+ * access to the old model.
+ */
+export const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
 let cached: Groq | null | undefined;
 

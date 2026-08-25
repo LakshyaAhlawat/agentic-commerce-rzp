@@ -16,6 +16,8 @@ export interface RunAgentResult {
   outcome: { orderId: string; status: string; reason: string } | null;
   transcript: string[];
   usedLLM: boolean;
+  /** The model that actually produced this reasoning — surfaced in the UI instead of a hardcoded name. */
+  model: string;
 }
 
 const SYSTEM_PROMPT = `You are an autonomous purchasing agent buying on behalf of a human, against a real merchant catalog and a real spending policy enforced server-side.
@@ -97,7 +99,7 @@ async function runWithGroq(
     if (outcome) break;
   }
 
-  return { sessionId, outcome, transcript, usedLLM: true };
+  return { sessionId, outcome, transcript, usedLLM: true, model: GROQ_MODEL };
 }
 
 function safeParseJSON(text: string): Record<string, unknown> {
@@ -150,7 +152,7 @@ async function runRuleBased(
 
   if (!candidate) {
     transcript.push("No catalog candidate found for this goal.");
-    return { sessionId, outcome: null, transcript, usedLLM: false };
+    return { sessionId, outcome: null, transcript, usedLLM: false, model: "rule-based fallback" };
   }
 
   const reasoning = `Goal: "${goal}". Remaining budget ₹${(remainingPaise / 100).toLocaleString(
@@ -173,5 +175,5 @@ async function runRuleBased(
 
   transcript.push(`← ${JSON.stringify(outcome)}`);
 
-  return { sessionId, outcome, transcript, usedLLM: false };
+  return { sessionId, outcome, transcript, usedLLM: false, model: "rule-based fallback" };
 }

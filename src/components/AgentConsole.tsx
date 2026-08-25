@@ -9,6 +9,7 @@ interface RunResult {
   outcome: { orderId: string; status: string; reason: string } | null;
   transcript: string[];
   usedLLM: boolean;
+  model: string;
 }
 
 export function AgentConsole({ onActivity }: { onActivity?: () => void }) {
@@ -110,7 +111,7 @@ export function AgentConsole({ onActivity }: { onActivity?: () => void }) {
           <div className="flex items-center justify-between">
             <div className="text-sm text-zinc-500">
               Session <code className="text-xs">{result.session.id}</code> · budget {inr(result.session.budgetCapPaise)} ·{" "}
-              {result.usedLLM ? "Llama 3.3 70B (Groq)" : "rule-based fallback planner (no GROQ_API_KEY set)"}
+              {result.usedLLM ? `${result.model} (Groq)` : "rule-based fallback planner (no GROQ_API_KEY set)"}
             </div>
             {result.outcome && <StatusBadge status={result.outcome.status} />}
           </div>

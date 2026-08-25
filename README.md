@@ -8,9 +8,9 @@ Two halves:
    stock, and purchase rules as structured, machine-consumable JSON, in the spirit of agentic-commerce protocols
    like ACP/AP2/x402. No auth, no HTML to scrape — any AI buyer (ours, or a third party) can discover this merchant
    and what it will and won't sell an agent, before proposing a single purchase.
-2. **An AI buyer agent** (Llama 3.3 70B via Groq, tool-calling) that reads that catalog, reasons about a goal +
-   budget, and completes checkout against Razorpay test-mode APIs — end to end, gated by the merchant's own
-   spending policy, never the agent's own judgment.
+2. **An AI buyer agent** (Groq tool-calling, `openai/gpt-oss-120b` by default) that reads that catalog, reasons
+   about a goal + budget, and completes checkout against Razorpay test-mode APIs — end to end, gated by the
+   merchant's own spending policy, never the agent's own judgment.
 
 ## The five things this was built to prove
 
@@ -45,8 +45,9 @@ engine is the only thing that enforces it.
 - Next.js 16 (App Router) + TypeScript, Node route handlers
 - Prisma + SQLite for the catalog, orders, and the audit ledger
 - Razorpay Node SDK (test mode) behind a `PaymentProvider` interface — see [Payments](#payments-real-vs-stub) below
-- Groq SDK (`groq-sdk`, Llama 3.3 70B, tool-calling) for the agent's reasoning loop, with a deterministic
-  rule-based fallback planner when `GROQ_API_KEY` isn't set, so the whole app and the batch demo work fully offline
+- Groq SDK (`groq-sdk`, tool-calling — `openai/gpt-oss-120b` by default, override with `GROQ_MODEL`) for the
+  agent's reasoning loop, with a deterministic rule-based fallback planner when `GROQ_API_KEY` isn't set, so the
+  whole app and the batch demo work fully offline
 
 ## Getting started
 
@@ -76,7 +77,8 @@ rm -f prisma/dev.db && npm run db:migrate && npm run db:seed
 |---|---|
 | `DATABASE_URL` | Defaults to `file:./dev.db` in `.env.example` — SQLite, no external DB needed. |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Without both, `getPaymentProvider()` (`src/lib/payments/index.ts`) transparently swaps in the deterministic in-memory stub provider (`src/lib/payments/stub.ts`). The whole app, including the batch demo, runs with zero external accounts. |
-| `GROQ_API_KEY` | Without it, `runAgentPurchase()` (`src/lib/agent/loop.ts`) falls back to a deterministic keyword-scoring planner instead of calling Llama 3.3 70B. Same tool sequence (`search_catalog` → `get_session_budget` → `attempt_purchase`), same policy enforcement, just no LLM call. |
+| `GROQ_API_KEY` | Without it, `runAgentPurchase()` (`src/lib/agent/loop.ts`) falls back to a deterministic keyword-scoring planner instead of calling an LLM. Same tool sequence (`search_catalog` → `get_session_budget` → `attempt_purchase`), same policy enforcement, just no LLM call. |
+| `GROQ_MODEL` | Defaults to `openai/gpt-oss-120b` (`src/lib/agent/groq.ts`). Groq's model lineup changes fairly often — e.g. `llama-3.3-70b-versatile` was deprecated for free/developer keys on 2026-06-17 — so this is env-overridable rather than hardcoded. Check <https://console.groq.com/docs/models> for what's currently live if the default stops working. |
 
 Get Razorpay test-mode keys at <https://dashboard.razorpay.com/app/keys> (Test Mode) and a Groq key at
 <https://console.groq.com/keys>.

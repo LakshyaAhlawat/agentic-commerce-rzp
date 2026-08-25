@@ -2,7 +2,7 @@ import type Groq from "groq-sdk";
 import { prisma } from "@/lib/prisma";
 import { attemptPurchase } from "@/lib/commerce/purchase";
 
-/** Tool schemas handed to Groq's Llama 3.3 70B tool-calling loop (OpenAI-compatible function format). */
+/** Tool schemas handed to Groq's tool-calling loop (OpenAI-compatible function format). */
 export const AGENT_TOOLS: Groq.Chat.Completions.ChatCompletionTool[] = [
   {
     type: "function",
